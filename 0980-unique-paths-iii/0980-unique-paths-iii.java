@@ -1,43 +1,64 @@
+
 class Solution {
-    int rows, cols, totalSteps, result;
-    
+
+    int count = 0;
+    int totalCells = 0;
+
     public int uniquePathsIII(int[][] grid) {
-         rows=grid.length;
-         cols=grid[0].length;
-         result=0;
-         totalSteps=0;
-        int startx=0;
-        int starty=0;
-        for(int i=0; i<rows; i++){
-            for(int j=0; j<cols; j++){
-                if(grid[i][j]!=-1) totalSteps++;
-                if(grid[i][j]==1){
-                    startx=i;
-                    starty=j;
+        int startRow = 0, startCol = 0;
+
+        int m = grid.length;
+        int n = grid[0].length;
+
+        // Count all non-obstacle cells and find start
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] != -1) {
+                    totalCells++;
+                }
+
+                if (grid[i][j] == 1) {
+                    startRow = i;
+                    startCol = j;
                 }
             }
         }
-        dfs(grid, startx, starty, 1);
-        return result;
+
+        dfs(grid, startRow, startCol, 0);
+
+        return count;
     }
 
-    private void dfs(int[][] grid, int x, int y, int steps){
-        if (x < 0 || y < 0 || x >= rows || y >= cols || grid[x][y] == -1) return;
+    private void dfs(int[][] grid, int row, int col, int visited) {
 
-        if (grid[x][y] == 2) {
-            if (steps == totalSteps) result++;
+        // Reached destination
+        if (grid[row][col] == 2) {
+            if (visited + 1 == totalCells) {
+                count++;
+            }
             return;
         }
 
-        
-        int temp = grid[x][y];
-        grid[x][y] = -1;
+        // Mark current cell as visited
+        int temp = grid[row][col];
+        grid[row][col] = -1;
 
-        dfs(grid, x + 1, y, steps + 1);
-        dfs(grid, x - 1, y, steps + 1);
-        dfs(grid, x, y + 1, steps + 1);
-        dfs(grid, x, y - 1, steps + 1);
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
 
-        grid[x][y] = temp;
+        for (int k = 0; k < 4; k++) {
+            int nr = row + dr[k];
+            int nc = col + dc[k];
+
+            if (nr >= 0 && nr < grid.length &&
+                nc >= 0 && nc < grid[0].length &&
+                grid[nr][nc] != -1) {
+
+                dfs(grid, nr, nc, visited + 1);
+            }
+        }
+
+        // Backtrack: restore original cell
+        grid[row][col] = temp;
     }
 }
